@@ -1,0 +1,56 @@
+services:
+  db:
+    build: ./db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-photoalbum}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-photoalbum_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-photo_album}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-photoalbum} -d ${POSTGRES_DB:-photo_album}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  clip-service:
+    build: ./clip-service
+    ports:
+      - "8001:8000"
+    volumes:
+      - clip-cache:/root/.cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  app:
+    build: ./app
+    ports:
+      - "8080:8080"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-photoalbum}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-photoalbum_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-photo_album}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      CLIP_SERVICE_URL: http://clip-service:8000
+      UPLOAD_DIR: /data/uploads
+      SECRET_KEY: ${SECRET_KEY:-change-me-to-a-random-string}
+    volumes:
+      - uploads:/data/uploads
+      - ./seed/images:/seed/images:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      clip-service:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:
+  clip-cache:
