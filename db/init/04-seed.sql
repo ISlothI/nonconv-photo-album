@@ -11,9 +11,14 @@ INSERT INTO country (country_code, country_name) VALUES
     ('GB', 'Egyesült Királyság'),
     ('US', 'Egyesült Államok'),
     ('JP', 'Japán'),
-    ('HR', 'Horvátország');
+    ('HR', 'Horvátország'),
+    ('NL', 'Hollandia'),
+    ('CZ', 'Csehország'),
+    ('PL', 'Lengyelország'),
+    ('PT', 'Portugália'),
+    ('GR', 'Görögország');
 
--- ========== Cities (20) ==========
+-- ========== Cities (40) ==========
 INSERT INTO city (country_code, city_name, postal_code) VALUES
     ('HU', 'Budapest', '1011'),
     ('HU', 'Debrecen', '4024'),
@@ -34,25 +39,63 @@ INSERT INTO city (country_code, city_name, postal_code) VALUES
     ('US', 'New York', '10001'),
     ('US', 'San Francisco', '94102'),
     ('JP', 'Tokió', '100-0001'),
-    ('HR', 'Dubrovnik', '20000');
+    ('HR', 'Dubrovnik', '20000'),
+    ('HU', 'Győr', '9021'),
+    ('HU', 'Miskolc', '3525'),
+    ('DE', 'Hamburg', '20095'),
+    ('DE', 'Köln', '50667'),
+    ('IT', 'Velence', '30100'),
+    ('IT', 'Milánó', '20121'),
+    ('FR', 'Marseille', '13001'),
+    ('FR', 'Nizza', '06000'),
+    ('ES', 'Sevilla', '41001'),
+    ('ES', 'Valencia', '46001'),
+    ('GB', 'Manchester', 'M1 1AE'),
+    ('GB', 'Oxford', 'OX1 1BP'),
+    ('US', 'Los Angeles', '90001'),
+    ('US', 'Chicago', '60601'),
+    ('JP', 'Kiotó', '600-8216'),
+    ('JP', 'Oszaka', '530-0001'),
+    ('NL', 'Amszterdam', '1012'),
+    ('CZ', 'Prága', '110 00'),
+    ('PL', 'Krakkó', '31-008'),
+    ('PT', 'Lisszabon', '1100-038'),
+    ('GR', 'Athén', '10552');
 
--- ========== Users (5) ==========
+-- ========== Users (10) ==========
 -- Passwords are all "password123" hashed with bcrypt
 INSERT INTO app_user (username, email, password_hash) VALUES
     ('anna_foto', 'anna@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
     ('bela_photo', 'bela@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
     ('csilla_cam', 'csilla@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
     ('david_lens', 'david@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
-    ('eszter_pic', 'eszter@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi');
+    ('eszter_pic', 'eszter@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
+    ('feri_snap', 'feri@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
+    ('gabi_shots', 'gabi@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
+    ('hanna_view', 'hanna@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
+    ('isti_pixel', 'isti@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi'),
+    ('julia_frame', 'julia@example.com', '$2b$12$LJ3m4ys3Lk0TSwMCkVc8aOZfBKsMBBCduKOy2rqLG7VXHD1bW8sSi');
 
--- ========== Tags (30) ==========
+-- ========== Tags (99) ==========
 INSERT INTO tag (tag_name) VALUES
     ('landscape'), ('portrait'), ('nature'), ('city'), ('beach'),
     ('mountain'), ('sunset'), ('sunrise'), ('night'), ('snow'),
-    ('forest'), ('river'), ('lake'), ('ocean'), ('sky'),
+    ('forest'), ('river'), ('lake'), ('ocean'), ('sky'), ('nightlife'),
     ('architecture'), ('building'), ('bridge'), ('street'), ('food'),
-    ('people'), ('animal'), ('flower'), ('travel'), ('art'),
-    ('vintage'), ('colorful'), ('black and white'), ('macro'), ('sport');
+    ('people'), ('animal'), ('flower'), ('travel'), ('art'), ('breakfast'),
+    ('vintage'), ('colorful'), ('black and white'), ('macro'), ('sport'),
+    ('rain'), ('fog'), ('desert'), ('waterfall'), ('cave'), ('cat'),
+    ('market'), ('cafe'), ('garden'), ('park'), ('castle'), ('dog'),
+    ('museum'), ('concert'), ('festival'), ('drone'), ('underwater'),
+    ('car'), ('bicycle'), ('boat'), ('airplane'), ('train'),
+    ('bird'), ('horse'), ('fish'), ('insect'), ('wildlife'),
+    ('church'), ('tower'), ('monument'), ('statue'), ('ruin'),
+    ('wedding'), ('family'), ('children'), ('selfie'), ('crowd'),
+    ('coffee'), ('dessert'), ('fruit'), ('wine'), ('barbecue'),
+    ('swimming'), ('hiking'), ('skiing'), ('camping'), ('fishing'),
+    ('autumn'), ('spring'), ('summer'), ('winter'), ('storm'),
+    ('reflection'), ('silhouette'), ('panorama'), ('aerial'), ('long exposure'),
+    ('indoor'), ('outdoor'), ('rooftop'), ('balcony'), ('window');
 
 -- ========== Photos (50) ==========
 -- These reference seed images that will be copied into the uploads volume.
