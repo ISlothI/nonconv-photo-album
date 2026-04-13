@@ -40,27 +40,13 @@ async def upload_photo(
 
 
 async def auto_tag(photo_id: int, embedding: list[float]) -> None:
-    """Use CLIP zero-shot to assign the most relevant tags."""
-    candidate_labels = [
-        "landscape", "portrait", "nature", "city", "beach", "mountain",
-        "sunset", "sunrise", "night", "snow", "forest", "river", "lake",
-        "ocean", "sky", "clouds", "rain", "fog", "flower", "tree",
-        "animal", "dog", "cat", "bird", "horse", "wildlife",
-        "architecture", "building", "bridge", "castle", "church", "tower",
-        "street", "road", "car", "bicycle", "train", "airplane",
-        "food", "drink", "coffee", "fruit", "cake",
-        "people", "family", "children", "baby", "wedding", "party",
-        "sport", "football", "basketball", "swimming", "running",
-        "art", "painting", "sculpture", "museum",
-        "indoor", "outdoor", "garden", "park", "farm",
-        "macro", "closeup", "abstract", "texture", "pattern",
-        "black and white", "colorful", "vintage", "modern",
-        "travel", "tourism", "monument", "statue",
-        "spring", "summer", "autumn", "winter",
-        "celebration", "festival", "concert", "dance",
-        "workspace", "office", "computer", "book",
-    ]
-    text_embeddings = await clip_client.embed_texts(candidate_labels)
+    """Use CLIP zero-shot to assign the most relevant tags.
+
+    Tag embeddings are pre-computed and stored in the DB (single source of truth).
+    """
+    tags = await tag_repo.get_all_with_embeddings()
+    if not tags:
+        return
 
     import math
 
@@ -70,17 +56,12 @@ async def auto_tag(photo_id: int, embedding: list[float]) -> None:
         nb = math.sqrt(sum(x * x for x in b))
         return dot / (na * nb) if na and nb else 0.0
 
-    scores = [(label, cosine_sim(embedding, te)) for label, te in zip(candidate_labels, text_embeddings)]
+    scores = [(tag, cosine_sim(embedding, tag.embedding)) for tag in tags if tag.embedding]
     scores.sort(key=lambda x: x[1], reverse=True)
-    top_tags = [label for label, score in scores[:5] if score > 0.15]
+    top_tags = [tag for tag, score in scores[:5] if score > 0.15]
 
-    tag_ids: list[int] = []
-    for name in top_tags:
-        tag = await tag_repo.get_or_create(name)
-        tag_ids.append(tag.tag_id)
-
-    if tag_ids:
-        await tag_repo.link_photo_tags(photo_id, tag_ids)
+    if top_tags:
+        await tag_repo.link_photo_tags(photo_id, [t.tag_id for t in top_tags])
 
 
 async def get_photo_detail(photo_id: int, current_user_id: int | None = None) -> PhotoDetail | None:

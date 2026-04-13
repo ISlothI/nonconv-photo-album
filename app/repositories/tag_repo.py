@@ -53,3 +53,26 @@ async def get_tags_for_photo(photo_id: int) -> list[TagRead]:
         photo_id,
     )
     return [TagRead(**dict(r)) for r in rows]
+
+
+async def get_all_with_embeddings() -> list[TagRead]:
+    """Return all tags that have a precomputed CLIP embedding."""
+    pool = get_pool()
+    rows = await pool.fetch(
+        "SELECT tag_id, tag_name, embedding::text FROM tag WHERE embedding IS NOT NULL ORDER BY tag_name"
+    )
+    result = []
+    for r in rows:
+        emb = [float(x) for x in r["embedding"].strip("[]").split(",")]
+        result.append(TagRead(tag_id=r["tag_id"], tag_name=r["tag_name"], embedding=emb))
+    return result
+
+
+async def update_embedding(tag_id: int, embedding: list[float]) -> None:
+    pool = get_pool()
+    emb_str = "[" + ",".join(str(v) for v in embedding) + "]"
+    await pool.execute(
+        "UPDATE tag SET embedding = $1::vector WHERE tag_id = $2",
+        emb_str,
+        tag_id,
+    )

@@ -83,6 +83,27 @@ async def run_seed() -> None:
             )
             print(f"[seed_init] ✓ {filename}")
 
+    # Generate CLIP embeddings for all tags that don't have one yet
+    tag_rows = await pool.fetch("SELECT tag_id, tag_name FROM tag WHERE embedding IS NULL")
+    if tag_rows:
+        tag_names = [r["tag_name"] for r in tag_rows]
+        print(f"[seed_init] Generating embeddings for {len(tag_names)} tags...")
+        async with httpx.AsyncClient(base_url=settings.clip_service_url, timeout=120.0) as client:
+            try:
+                resp = await client.post("/embed-texts", json={"texts": tag_names})
+                resp.raise_for_status()
+                tag_embeddings = resp.json()["embeddings"]
+                for row, emb in zip(tag_rows, tag_embeddings):
+                    emb_str = "[" + ",".join(str(v) for v in emb) + "]"
+                    await pool.execute(
+                        "UPDATE tag SET embedding = $1::vector WHERE tag_id = $2",
+                        emb_str,
+                        row["tag_id"],
+                    )
+                print(f"[seed_init] ✓ {len(tag_names)} tag embeddings saved.")
+            except Exception as e:
+                print(f"[seed_init] Failed to generate tag embeddings: {e}")
+
     await pool.close()
     print("[seed_init] Seed initialization complete.")
 

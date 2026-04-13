@@ -67,7 +67,8 @@ CREATE TABLE photo (
 -- ========== 5. tag ==========
 CREATE TABLE tag (
     tag_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    tag_name text NOT NULL UNIQUE
+    tag_name text NOT NULL UNIQUE,
+    embedding vector(512)
 );
 
 -- ========== 6. photo_tag ==========
