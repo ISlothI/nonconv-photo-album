@@ -1,9 +1,13 @@
+import os
+from pathlib import Path
+
 from nicegui import ui
 
 from auth import get_current_user
 from components.header import render_header
 from components.photo_card import render_photo_card
 from components.rating import render_rating
+from config import settings
 from models.rating import RatingCreate
 from services import photo_service, rating_service
 
@@ -56,6 +60,35 @@ async def photo_detail_page(photo_id: int) -> None:
 
                     with rating_container:
                         render_rating(detail.user_rating, on_rate)
+
+                    # Delete button for photo owner
+                    if user.user_id == detail.uploaded_by.user_id:
+                        ui.separator()
+                        async def delete_photo() -> None:
+                            with ui.dialog() as dialog, ui.card():
+                                ui.label("Kép törlése").classes("text-xl font-bold")
+                                ui.label("Biztosan törölni szeretnéd ezt a képet?")
+                                with ui.row():
+                                    ui.button("Igen, törlöm", color="red", on_click=lambda: dialog.submit(True))
+                                    ui.button("Mégsem", on_click=lambda: dialog.submit(False))
+
+                            result = await dialog
+                            if result:
+                                success = await photo_service.delete_photo(photo_id)
+                                if success:
+                                    # Delete file from filesystem
+                                    try:
+                                        file_path = Path(settings.upload_dir) / detail.storage_path
+                                        if file_path.exists():
+                                            os.remove(file_path)
+                                    except Exception:
+                                        pass  # Ignore file deletion errors
+                                    ui.notify("Kép törölve", color="positive")
+                                    ui.navigate.to("/")
+                                else:
+                                    ui.notify("Hiba a törlés során", color="negative")
+
+                        ui.button("Kép törlése", color="red", on_click=delete_photo).classes("mt-4")
                 else:
                     ui.label("Jelentkezz be az értékeléshez!").classes("text-gray-400 text-sm italic mt-2")
 
